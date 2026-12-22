@@ -33,13 +33,40 @@ small{display:block;color:#bfc6ef;margin:5px 0;font-size:.8em}
  .pad button{height:58px}
  .bar{align-items:center;height:36px}.bar p{margin:0}
 }
+
+#turn{display:none}
+#home{position:relative;width:min(96vw,174svh,940px);margin:auto}
+#enter{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:clamp(16px,4svh,28px);padding:2svh 5vw;letter-spacing:2px}
+#enter:active{bottom:4%}
+main{padding:0}
+#menu{width:min(94vw,940px);margin:auto}
+#cards button{width:19%}
+#cards canvas{width:min(90%,26svh,124px)}
+#homeBtn{margin-right:10px}
+@media(orientation:landscape) and (max-height:720px){
+ #menu p{margin:2svh 0}
+ #menu p:last-child,.hint{display:none}
+ #cards button{padding:2px}
+ #info{min-height:2em}
+ #play{width:min(96vw,calc((100svh - 110px)*1.75));position:relative;margin:auto;padding:0}
+ .bar{align-items:center;height:36px;margin:0 0 4px}.bar p{margin:0}.bar button{padding:5px}
+ .pad{position:relative;left:50%;transform:translateX(-50%);width:min(94vw,850px);margin:5px auto}
+ .pad button{height:54px}
+}
+@media(orientation:portrait){
+ main,dialog[open]{display:none}
+ #turn{display:block;font-size:17px;padding:24px}
+ #turn b{display:block;color:#ffcf56;font-size:54px}
+}
 </style>
-<main>
-<section id="menu">
-<canvas id="logo" width="400" height="74"></canvas>
-<p>★ ELIGE A TU CONTADOR ★</p>
+<aside id="turn"><b>↻</b><h2>Gira tu celular</h2>Para jugar DHASA, coloca la pantalla en horizontal.</aside><main>
+<section id="home">
+<canvas id="logo" width="400" height="225" aria-label="DHASA Business Solutions en San Isidro"></canvas>
+<button class="primary" id="enter">▶ INICIAR</button></section>
+<section id="menu" hidden>
+<p>★ ELIGE TU PERSONAJE ★</p>
 <div id="cards"></div><p id="info"></p>
-<button class="primary" id="start">▶ JUGAR</button>
+<button id="homeBtn">‹ Portada</button><button class="primary" id="start">▶ JUGAR</button>
 <p>Recoge soles, salta sobre las multas y llega a DHASA en San Isidro.</p>
 </section>
 <section id="play" hidden>
@@ -66,7 +93,7 @@ function sprite(rows,pal,x,y){
  rows.forEach((r,j)=>[...r].forEach((v,i)=>{if(pal[v])box(x+i,y+j,1,1,pal[v])}))
 }
 function hero(i,x,y,k=false,step=0){
- let hair=['#382536','#402634','#52243c','#853b34','#231c32'][i],skin=['#efa66f','#ffbc86','#ffc299','#efac79','#c57a54'][i]
+ let hair=['#382536','#402634','#52243c','#853b34','#231c32'][i],skin=['#efa66f','#ffbc86','#ffc299','#efac79','#ffe0c4'][i]
  const pal={h:hair,s:skin,b:ink,w:white,a:people[i][2],g:'#a5b3cd',p:'#fc9996',l:'#99edff'}
  if(i===2||i===3)box(x+1,y+3,12,11,hair)
  if(i===2)box(x+4,y-1,5,3,hair)
@@ -92,7 +119,7 @@ function sky(cam,h){
  box(x,h-a,30,a,['#547ea9','#488cac','#934f70'][d])
  for(let z=4;z<28;z+=8)box(x+z,h-a+4,4,5,'#fdd584')}
 }
-sky(0,74)
+sky(0,146)
 function brand(x,y,w){
  c.save();c.translate(x,y);c.scale(w/200,w/200)
  box(0,0,200,60,'white')
@@ -107,8 +134,40 @@ function brand(x,y,w){
  c.font='10px sans-serif';c.fillText('BUSINESS SOLUTIONS',128,48,119)
  c.restore()
 }
-box(117,1,166,53,ink);brand(120,3,160)
-box(127,54,146,15,ink);label('C I E R R E   D E   M E S',200,65,9,gold)
+
+// Portada de la oficina en El Olivar
+box(0,146,400,79,'#57ab76')
+box(0,163,400,62,'#31375b')
+box(0,163,400,5,'#ffe0a6')
+for(let i=0;i<400;i+=32)box(i,196,18,3,'#9293ae')
+box(72,17,256,146,ink)
+box(76,21,248,142,'#4d5180')
+for(let i=0;i<10;i++){
+ let u=81+24*i
+ box(u,94,21,65,ink);box(u+2,96,17,59,'#57abc5')
+ box(u+2,96,4,59,'#9edbe2');box(u+2,118,17,4,ink)
+}
+box(66,10,268,85,ink);box(70,14,260,77,'white');brand(75,15,250)
+box(158,112,84,51,ink);box(151,106,98,10,'#ffbe46')
+for(let a of [165,202]){
+ box(a,120,33,42,'#326395');box(a+3,123,27,30,'#75c3d3')
+ box(a===165?191:205,138,4,10,gold)
+}
+for(let a of [27,373,66,334]){
+ box(a-6,111,12,51,'#663e46');box(a-3,124,3,37,'#bd7750')
+ for(let j of [-1,1,0]){
+ let u=a+j*19,b=(a===27||a===373?67:103)+Math.abs(j)*13
+ box(u-16,b-16,32,38,'#184d49');box(u-21,b-10,42,23,'#23705b')
+ box(u-14,b-20,28,25,'#489957');box(u-10,b-23,20,8,'#94ce59')
+ for(let n=0;n<4;n++)box(u-13+n*7,b+n%2*6,3,4,'#203d3e')
+ }}
+box(15,124,81,25,white);box(17,126,77,21,'#17534d')
+label('SAN ISIDRO',55,135,9);label('EL OLIVAR',55,144,8,gold)
+for(let i=0;i<5;i++)hero(i,129+i*32,151)
+$('enter').onclick=()=>{$('home').hidden=true;$('menu').hidden=false}
+$('homeBtn').onclick=()=>{$('menu').hidden=true;$('home').hidden=false}
+const portrait=matchMedia('(orientation: portrait)')
+portrait.onchange=()=>{if(portrait.matches&&run)stop('Pausa',true)}
 people.forEach(([n,a],i)=>{
  let b=document.createElement('button');b.innerHTML='<canvas width="26" height="22"></canvas>'+n+'<small>'+areas[a]+'</small>'
  $('cards').append(b);c=b.firstChild.getContext('2d');hero(i,6,3)
