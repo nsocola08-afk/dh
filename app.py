@@ -63,7 +63,7 @@ main{padding:0}
  #play{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;touch-action:none;background:#181936}
  #game{width:100%;height:100%;border:none}
  #play .bar{position:absolute;inset:2% 2% auto auto;height:auto;margin:0}
- #play .bar button{border:2px solid #ffffff90;border-radius:12px;padding:0;width:clamp(35px,11dvh,58px);aspect-ratio:1;font-size:clamp(16px,6dvh,28px);background:#191c42ce}
+ #play .bar button{color:white;border:2px solid #ffffff90;border-radius:12px;padding:0;width:clamp(35px,11dvh,58px);aspect-ratio:1;font-size:clamp(16px,6dvh,28px);background:#191c42ce}
  #play #place,#play .hint{display:none}
  #play .pad{position:absolute;inset:auto 2.5% 2% 2.5%;width:auto;transform:none;margin:0;gap:2vw;pointer-events:none;align-items:end}
  #play .pad button{pointer-events:auto;display:grid;place-items:center;width:clamp(44px,min(20dvh,13vw),104px);aspect-ratio:1;height:auto;background:#20254bc9;border:2px solid #d1eaffce;border-radius:50%;font-size:clamp(19px,8dvh,40px);box-shadow:inset 0 -5px #0003,0 3px #10132c80;color:white;text-shadow:0 2px #17194780}
@@ -95,19 +95,37 @@ main{padding:0}
 #play.scene .pad,#play.scene .bar{display:none}
 @keyframes appear{from{transform:translateY(24px);opacity:0}}
 #talk button,#cards button.selected canvas{animation:appear .25s ease-out}
+body{background:linear-gradient(#c6edff,#f3fbff 70%,#d9f6ed);color:#193552}
+#menu p:first-child{color:#173656;margin:0 auto 6dvh}
+#cards{margin-bottom:7dvh}
+#cards button,#homeBtn{background:white;color:#173656;border:2px solid #bad9e9;box-shadow:0 4px #a7cada;border-radius:12px;padding-bottom:2.5dvh}
+#cards button.selected{background:color-mix(in srgb,var(--accent) 14%,white);border-color:var(--accent);box-shadow:0 5px var(--accent)}
+#cards button.selected:after{color:#193552}
+#homeBtn,#start{padding:2dvh 4vw;border-radius:10px}
+#turn b{color:#00618b}
+#hud{position:absolute;top:2%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.75em;padding:.38em 1em;border-radius:99px;background:#fff;border:2px solid #ffffffdb;box-shadow:0 3px 0 #285f833d,0 5px 15px #17476525;white-space:nowrap;font:800 clamp(10px,min(1.7vw,3.9dvh),21px) Arial,sans-serif;color:#173552;pointer-events:none}
+#hud canvas{width:5.8em;image-rendering:auto}
+#zone{border-left:1px solid #bfd6e6;padding-left:.72em;display:flex;align-items:center;gap:.32em}
+#zone svg{width:1em;fill:#008b90}
+#stage{background:#d5f6f1;color:#086763;border-radius:99px;padding:.38em .7em;font-size:.85em;letter-spacing:.04em}
+#hearts{display:flex;gap:.18em;color:#f44868}
+#hearts svg{width:1.12em;filter:drop-shadow(0 1px #a5254d)}
+#play .bar button{border-radius:50%;box-shadow:0 3px #20416644}
+@media(max-width:640px),(max-aspect-ratio:3/2){#hud{font-size:1.68vw;gap:.5em;padding:.4em .7em}#play .bar{left:2%;justify-content:space-between;pointer-events:none}#play .bar button{pointer-events:auto}}
 </style>
 <aside id="turn"><b>↻</b><h2>Gira tu celular</h2>Para jugar DHASA, coloca la pantalla en horizontal.</aside><main>
 <section id="home">
 <canvas id="logo" width="400" height="225" aria-label="DHASA Business Solutions en San Isidro"></canvas>
 <button class="primary" id="enter">▶ INICIAR</button></section>
 <section id="menu" hidden>
-<p>★ ELIGE TU PERSONAJE ★</p>
-<div id="cards"></div><p id="info"></p>
+<p>ELEGIR PERSONAJE</p>
+<div id="cards"></div>
 <button id="homeBtn">‹ Portada</button><button class="primary" id="start">▶ JUGAR</button>
 <p>Recoge soles, salta sobre las multas y llega a DHASA en San Isidro.</p>
 </section>
 <section id="play" hidden>
 <div class="bar"><button id="back" aria-label="Equipo">‹</button><p id="place"></p><button id="pause" aria-label="Pausa">II</button></div>
+<div id="hud"><canvas id="badge" width="400" height="120" aria-label="DHASA"></canvas><span id="zone"><svg viewBox="0 0 20 24"><path fill-rule="evenodd" d="M10 24Q0 14 0 10a10 10 0 1 1 20 0Q20 14 10 24M6 10a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg><span id="town"></span></span><span id="stage"></span><span id="hearts"></span></div>
 <canvas id="game" width="400" height="225"></canvas>
 <div class="pad"><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button data-k="KeyZ" id="fire">Disparo</button><button data-k="KeyX" id="power">Poder</button><button class="primary" data-k="Space">Saltar</button></div>
 <div id="talk" hidden><button id="next"><canvas id="face" width="18" height="16"></canvas><span><strong id="speaker"></strong><span id="line"></span><small id="action"></small></span></button></div>
@@ -121,9 +139,9 @@ people=[
 ['Joe',0,'#17ceba','Turbo','Corre más rápido y arrolla multas.'],
 ['Nicolás',1,'#549afa','Congelar','Detiene a los enemigos y permite atravesarlos.'],
 ['Sonia',1,'#eb629d','Koala','Se transforma, salta alto y aplasta multas al tocarlas.'],
-['Ellen',0,'#ac79ff','Escudo','Una burbuja la protege de las multas.'],
+['Ellen',3,'#ac79ff','Escudo','Una burbuja la protege de las multas.'],
 ['Rodrigo',2,'#ff793e','Vuelo','Mantén Subir para ascender y suelta para planear.']],
-areas=['Surquillo','Santa Anita','SJL'],sites=['Mercado N° 1','Mercado Mayorista','Estación Los Jardines']
+areas=['Surquillo','Santa Anita','SJL','San Isidro'],sites=['Mercado N° 1','Mercado Mayorista','Estación Los Jardines']
 let c=$('logo').getContext('2d'),id=2,d=1,t=0
 function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
 function label(s,x,y,size=8,col=white){c.font='bold '+size+'px monospace';c.fillStyle=col;c.textAlign='center';c.fillText(s,Math.round(x),y)}
@@ -131,7 +149,7 @@ function sprite(rows,pal,x,y){
  rows.forEach((r,j)=>[...r].forEach((v,i)=>{if(pal[v])box(x+i,y+j,1,1,pal[v])}))
 }
 function hero(i,x,y,k=false,step=0){
- let hair=['#382536','#402634','#52243c','#853b34','#231c32'][i],skin=['#efa66f','#ffbc86','#ffc299','#ffbc86','#ffbc86'][i]
+ let hair=['#382536','#402634','#52243c','#853b34','#231c32'][i],skin=['#efa66f','#ffbc86','#ffc299','#ffc692','#ffbc86'][i]
  const pal={h:hair,s:skin,b:ink,w:white,a:people[i][2],g:'#a5b3cd',p:'#fc9996',l:'#99edff'}
  if(!k&&(i===2||i===3))box(x+1,y+3,12,11,hair)
  if(!k&&i===2)box(x+4,y-1,5,3,hair)
@@ -208,11 +226,12 @@ $('homeBtn').onclick=()=>{$('menu').hidden=true;$('home').hidden=false}
 const portrait=matchMedia('(orientation: portrait)')
 portrait.onchange=()=>{if(portrait.matches&&run)stop('Pausa',true)}
 people.forEach(([n,a],i)=>{
- let b=document.createElement('button');b.style.setProperty('--accent',people[i][2]);b.innerHTML='<canvas width="26" height="22"></canvas>'+n+'<small>'+areas[a]+'</small>'
+ let b=document.createElement('button');b.style.setProperty('--accent',people[i][2]);b.innerHTML='<canvas width="26" height="22"></canvas>'+n
  $('cards').append(b);c=b.firstChild.getContext('2d');hero(i,6,3)
- b.onclick=()=>{id=i;d=a;[...$('cards').children].forEach(e=>e.classList.toggle('selected',e===b));$('info').style.color=people[i][2];$('info').textContent=areas[a]+' → San Isidro  |  '+people[i][3]+' · '+people[i][4]}
+ b.onclick=()=>{id=i;d=a;[...$('cards').children].forEach(e=>e.classList.toggle('selected',e===b));b.setAttribute('aria-label',n)}
 })
 $('cards').children[id].click()
+c=$('badge').getContext('2d');brand(0,0,400)
 c=$('game').getContext('2d')
 let x,y,v,ground,hp,coins,foes,tiles,active,cool,hurt,run=false,keys={},count,cam,checkpoint
 let W=400,fx=[],face=1,land=0
@@ -231,7 +250,7 @@ const greetings=[
  '¡Mercado de Surquillo a la vista! Con mi turbo llego antes del cierre.',
  'Traje los libros de Santa Anita. Si aparece una multa, ¡la congelo!',
  '¡Vamos, Santa Anita! En modo koala puedo saltar sobre esos puestos.',
- 'Desde Surquillo con los balances listos. ¡Escudo preparado!',
+ '¡Salgo del centro financiero de San Isidro con los balances listos! ¡Escudo preparado!',
  'El tren ya salió de Los Jardines. ¡Hoy me toca volar!']
 function talk(message,action,fn){
  run=false;keys={};$('play').classList.add('scene')
@@ -252,7 +271,7 @@ function start(stage=1){
  fit();fx=[];face=1;land=0
  $('menu').hidden=true;$('play').hidden=false;$('place').textContent=people[id][0]+' · '+areas[d]
  x=30;y=184;v=active=cool=hurt=count=t=cam=0;ground=true;hp=3;keys={};checkpoint=30
- count=bank;let gaps=level===2?[245,515,810]:[[320,700],[290,650],[395,730]][d]
+ count=bank;let gaps=level===2?[245,515,810]:[[320,700],[290,650],[395,730],[355,665]][d]
  tiles=[];coins=[];foes=[]
  let a=0
  for(let b of [...gaps,1100]){
@@ -349,7 +368,7 @@ function tick(){
 }
 function draw(){
  let origin=d
- if(level===2)d=0
+ if(level===2||d===3)d=0
  sky(cam,165)
  if(d!==2)for(let j=0;j<W/35+4;j++){let a=j*35-Math.floor(cam*.23)%105,b=55+j%3*12;box(a,b,31,50,"#75b3ce");box(a+5,b-4,16,5,"#75b3ce");for(let k=0;k<4;k++)for(let z=0;z<3;z++)box(a+4+k*6,b+5+z*10,4,6,"#a6d8df")}
  box(0,165,W,79,'#444266')
@@ -367,6 +386,14 @@ function draw(){
    }
    box(a+32,143,39,10,'#995535');box(a+32,155,39,4,'#703e38')
    for(let k of [35,65])box(a+k,159,3,6,ink)
+  }
+ }else if(origin===3){
+  for(let j=0;j<W/78+4;j++){
+   let a=j*78-Math.floor(cam*.48)%234,b=42+j%3*18
+   box(a,b,74,165-b,'#315579');box(a+4,b+4,66,159-b,'#477fa1')
+   for(let u=6;u<68;u+=11)for(let z=b+6;z<145;z+=13)box(a+u,z,8,10,(u+z)%4?'#88c9da':'#c8edee')
+   box(a+23,141,30,24,ink);box(a+25,143,12,22,'#80bade');box(a+39,143,12,22,'#80bade')
+   box(a+15,137,46,5,'#ffbe60');box(a+3,153,16,12,'#3a8e65')
   }
  }else for(let j=0;j<W/100+3;j++){
  let a=j*100-Math.floor(cam*.48)%200
@@ -395,7 +422,7 @@ function draw(){
  c.save();c.translate(-cam,0)
  if(!final){
   box(1026,94,5,90,ink);box(985,96,99,23,white);box(987,98,95,19,'#186055')
-  label('SAN ISIDRO →',1034,111,10)
+  label(id===3?'EL OLIVAR →':'SAN ISIDRO →',1034,111,10)
  }else{
  c.save();c.translate(-530,0)
  box(1350,92,280,92,'#9ec88a')
@@ -461,15 +488,14 @@ function draw(){
  }
  if(!hurt||hurt%10<6)hero(id,-7,-17,active&&id===2&&zoom<34,!ground?2:running?Math.round(phase*2):0)
  c.restore();c.restore()
- box(7,6,107,23,'#1b2044ee');label('♥'.repeat(Math.max(0,hp)),33,22,16,'#ff6984');label('S/ '+count,83,22,12,gold)
- box(7,31,122,16,ink);label((final?'2 · San Isidro':'1 · '+areas[d]),68,42,9)
- let mid=Math.round(W/2)
- if(W>350){
- box(mid-65,7,130,25,'#1b2044ee');label(final?'Parque El Olivar':sites[d],mid,19,10)
- box(mid-59,23,118,4,'#515071');box(mid-59,23,Math.floor(x/1030*118),4,'#50df96')
+ const locationName=final?'El Olivar · San Isidro':id===3?'San Isidro':areas[d]
+ if($('town').textContent!==locationName)$('town').textContent=locationName
+ if($('stage').textContent!=='NIVEL '+level)$('stage').textContent='NIVEL '+level
+ if($('hearts').dataset.hp!=hp){
+  $('hearts').dataset.hp=hp
+  $('hearts').setAttribute('aria-label',hp+' vidas')
+  $('hearts').innerHTML=[0,1,2].map(i=>'<svg viewBox="0 0 24 22" fill="'+(i<hp?'currentColor':'#dae5ec')+'"><path d="M12 21C9 18 1 13 1 7C1 0 9 -1 12 4C15 -1 23 0 23 7C23 13 15 18 12 21"/></svg>').join('')
  }
- let status=people[id][3]+(active?' '+Math.ceil(active/60)+'s':cool?' · '+Math.ceil(cool/60)+'s':' [X]')
- if(W>555){box(W-208,7,109,21,ink);label(status,W-154,21,10,active||!cool?gold:white)}
  document.querySelector('[data-k="Space"]').textContent=active&&id===4?'Subir':'Saltar'
  $('power').textContent=active?''+Math.ceil(active/60)+'s':cool?Math.ceil(cool/60)+'s':'Poder'
 }
