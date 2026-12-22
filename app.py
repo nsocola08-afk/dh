@@ -75,6 +75,26 @@ main{padding:0}
  #menu{font-size:clamp(11px,3.8dvh,17px)}
 }
 @media(max-height:290px){#menu p{margin:3px}#cards canvas{width:22dvh}#menu button{padding:4px}#info{min-height:1.4em}}
+
+#cards button{border:2px solid #535880;border-radius:10px;background:linear-gradient(160deg,#363860,#191d40);position:relative;transition:transform .18s}
+#cards button.selected{border-color:var(--accent);box-shadow:0 4px var(--accent);transform:translateY(-4px);background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 35%,#161833),#191b39)}
+#cards button.selected:after{content:'✓';position:absolute;right:5%;top:4%;color:var(--accent)}
+#cards canvas{width:min(90%,25dvh,154px)}
+#menu p:first-child{font-size:clamp(13px,5dvh,26px);letter-spacing:2px;color:#ffda75;margin:3dvh auto 4dvh}
+#menu #info{background:#202340;padding:2dvh 1vw;border-left:4px solid currentColor;margin:3dvh auto;min-height:0}
+#menu p:last-child{display:none}
+#play #fire{background:#146982ed;border-color:#95ffff;font-size:clamp(11px,4dvh,21px);align-content:center}
+#fire:before{content:'◉';font-size:1.6em}
+#play #power{margin-left:0}
+#talk{position:absolute;inset:0;background:#14153433;display:flex;align-items:end;justify-content:center;padding:3dvh}
+#talk button{width:min(92vw,850px);display:flex;align-items:center;text-align:left;gap:2vw;background:#fff6db;color:#23233f;border:4px solid #353354;outline:3px solid #ffcb65;border-radius:12px;font-size:clamp(13px,4.3dvh,22px);line-height:1.35}
+#talk canvas{width:min(18vw,29dvh,158px);border-radius:8px}
+#talk strong,#talk small{display:block;color:#653691}
+#talk small{color:#095c69;text-align:right}
+#talk span{flex:1}
+#play.scene .pad,#play.scene .bar{display:none}
+@keyframes appear{from{transform:translateY(24px);opacity:0}}
+#talk button,#cards button.selected canvas{animation:appear .25s ease-out}
 </style>
 <aside id="turn"><b>↻</b><h2>Gira tu celular</h2>Para jugar DHASA, coloca la pantalla en horizontal.</aside><main>
 <section id="home">
@@ -89,7 +109,8 @@ main{padding:0}
 <section id="play" hidden>
 <div class="bar"><button id="back" aria-label="Equipo">‹</button><p id="place"></p><button id="pause" aria-label="Pausa">II</button></div>
 <canvas id="game" width="400" height="225"></canvas>
-<div class="pad"><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button data-k="KeyX" id="power">Poder</button><button class="primary" data-k="Space">Saltar</button></div>
+<div class="pad"><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button data-k="KeyZ" id="fire">Disparo</button><button data-k="KeyX" id="power">Poder</button><button class="primary" data-k="Space">Saltar</button></div>
+<div id="talk" hidden><button id="next"><canvas id="face" width="18" height="16"></canvas><span><strong id="speaker"></strong><span id="line"></span><small id="action"></small></span></button></div>
 <p class="hint">← → Mover · Espacio Saltar · X Poder · P Pausa</p>
 </section>
 <dialog id="result"><h2 id="title"></h2><p id="score"></p><button id="team">Equipo</button> <button class="primary" id="again"></button></dialog>
@@ -112,8 +133,8 @@ function sprite(rows,pal,x,y){
 function hero(i,x,y,k=false,step=0){
  let hair=['#382536','#402634','#52243c','#853b34','#231c32'][i],skin=['#efa66f','#ffbc86','#ffc299','#ffbc86','#ffbc86'][i]
  const pal={h:hair,s:skin,b:ink,w:white,a:people[i][2],g:'#a5b3cd',p:'#fc9996',l:'#99edff'}
- if(i===2||i===3)box(x+1,y+3,12,11,hair)
- if(i===2)box(x+4,y-1,5,3,hair)
+ if(!k&&(i===2||i===3))box(x+1,y+3,12,11,hair)
+ if(!k&&i===2)box(x+4,y-1,5,3,hair)
  sprite(k?[
  'gggg......gggg','gppggggggggppg','gppggggggggppg','gggggggggggggg','..ggbgbbgbgg..','..ggggbbgggg..','...gggbbggg...','....gggggg....','...gggwwggg...','..gggwwwwggg..','..gggwwwwggg..','...gggwwggg...','....gggggg....','....gggggg....'
  ]:[
@@ -187,9 +208,9 @@ $('homeBtn').onclick=()=>{$('menu').hidden=true;$('home').hidden=false}
 const portrait=matchMedia('(orientation: portrait)')
 portrait.onchange=()=>{if(portrait.matches&&run)stop('Pausa',true)}
 people.forEach(([n,a],i)=>{
- let b=document.createElement('button');b.innerHTML='<canvas width="26" height="22"></canvas>'+n+'<small>'+areas[a]+'</small>'
+ let b=document.createElement('button');b.style.setProperty('--accent',people[i][2]);b.innerHTML='<canvas width="26" height="22"></canvas>'+n+'<small>'+areas[a]+'</small>'
  $('cards').append(b);c=b.firstChild.getContext('2d');hero(i,6,3)
- b.onclick=()=>{id=i;d=a;[...$('cards').children].forEach(e=>e.classList.toggle('selected',e===b));$('info').textContent=people[i][3]+' · '+people[i][4]}
+ b.onclick=()=>{id=i;d=a;[...$('cards').children].forEach(e=>e.classList.toggle('selected',e===b));$('info').style.color=people[i][2];$('info').textContent=areas[a]+' → San Isidro  |  '+people[i][3]+' · '+people[i][4]}
 })
 $('cards').children[id].click()
 c=$('game').getContext('2d')
@@ -205,40 +226,64 @@ addEventListener('resize',fit)
 function burst(a,b,color,n=9){
  for(let i=0;i<n;i++)fx.push({a,b,u:Math.random()*3-1.5,v:-Math.random()*2.5,color,l:12+Math.random()*10})
 }
-function start(){
+let zoom=0,level=1,bank=0,shots=[],delay=0,win=0
+const greetings=[
+ '¡Mercado de Surquillo a la vista! Con mi turbo llego antes del cierre.',
+ 'Traje los libros de Santa Anita. Si aparece una multa, ¡la congelo!',
+ '¡Vamos, Santa Anita! En modo koala puedo saltar sobre esos puestos.',
+ 'Desde Surquillo con los balances listos. ¡Escudo preparado!',
+ 'El tren ya salió de Los Jardines. ¡Hoy me toca volar!']
+function talk(message,action,fn){
+ run=false;keys={};$('play').classList.add('scene')
+ $('talk').hidden=false
+ const ctx=$('face').getContext('2d')
+ ctx.fillStyle=people[id][2];ctx.fillRect(0,0,18,16)
+ let prev=c;c=ctx;hero(id,2,2);c=prev
+ $('speaker').textContent=people[id][0]+'  ·  '+(win?'DHASA':level+'/2  ·  '+(level===1?areas[d]:'San Isidro'))
+ $('line').textContent=message
+ $('action').textContent=action+' ▶'
+ $('next').onclick=()=>{$('talk').hidden=true;$('play').classList.remove('scene');fn()}
+ $('next').focus({preventScroll:true})
+}
+function start(stage=1){
+ level=stage;if(stage===1)bank=0
+ shots=[];zoom=delay=win=0
+
  fit();fx=[];face=1;land=0
  $('menu').hidden=true;$('play').hidden=false;$('place').textContent=people[id][0]+' · '+areas[d]
  x=30;y=184;v=active=cool=hurt=count=t=cam=0;ground=true;hp=3;keys={};checkpoint=30
- let gaps=[[350,800,1200],[290,680,1110],[410,730,1290]][d]
+ count=bank;let gaps=level===2?[245,515,810]:[[320,700],[290,650],[395,730]][d]
  tiles=[];coins=[];foes=[]
  let a=0
- for(let b of [...gaps,1630]){
+ for(let b of [...gaps,1100]){
  tiles.push([a,184,b-a])
  let m=Math.floor((a+b)/2)
- tiles.push([m-47,138,94],[b-77,154,52])
- for(let k=-1;k<=1;k++)coins.push([m+k*24,121])
- coins.push([a+62,166],[b-48,136])
- foes.push({x:m,l:m-55,r:m+55,s:.55,kind:foes.length%2})
+ tiles.push([m-47,level===2?126:138,94]);if(b<1100)tiles.push([b-77,154,52])
+ for(let k=-1;k<=1;k++)coins.push([m+k*24,level===2?109:121])
+ coins.push([a+62,166],[b===1100?b-100:b-48,b===1100?165:136])
+ foes.push({x:m,l:m-55,r:m+55,s:level===2?.78:.55,kind:foes.length%2})
  a=b+40
  }
- run=true;draw()
+ draw()
+ talk(level===1?greetings[id]+' Usa Disparo (Z) contra las multas.':'¡Ya estoy en El Olivar! La oficina está al otro lado del parque. Que no se me escape el cierre.', 'Empezar',()=>run=true)
 }
 function stop(msg,paused=false){
- run=false;keys={};$('title').textContent=msg;$('score').textContent=people[id][0]+' · '+count+' de 20 soles'+(x>=1560?' · Oficina DHASA, San Isidro, cerca de El Olivar':'')
- $('again').textContent=paused?'Continuar':'Otra vez';$('again').onclick=()=>{$('result').close();if(paused)run=true;else start()}
+ run=false;keys={};$('title').textContent=msg;$('score').textContent=people[id][0]+' · '+count+' de '+(level===1?15:35)+' soles'
+ $('again').textContent=paused?'Continuar':'Otra vez';$('again').onclick=()=>{$('result').close();if(paused)run=true;else start(level)}
  $('result').showModal()
 }
 function menu(){run=false;$('result').close();$('menu').hidden=false;$('play').hidden=true}
-$('start').onclick=start;$('back').onclick=$('team').onclick=menu
+$('start').onclick=()=>start(1);$('back').onclick=$('team').onclick=menu
 $('pause').onclick=()=>stop('Pausa',true);$('result').oncancel=e=>e.preventDefault()
 function press(k){
  if(!run)return
  keys[k]=true
+ if(k==='KeyZ')fire()
  if(k==='Space'&&ground){v=active&&id===2?-8:-6.6;ground=false}
- if(k==='KeyX'&&!cool){burst(x,y-9,people[id][2],24);active=240;cool=540;if(id===4){v=-4;ground=false}}
+ if(k==='KeyX'&&!cool){burst(x,y-9,people[id][2],24);zoom=45;active=240;cool=540;if(id===4){v=-4;ground=false}}
  if(k==='KeyP')stop('Pausa',true)
 }
-onkeydown=e=>{if(run&&['ArrowLeft','ArrowRight','Space','KeyX','KeyP'].includes(e.code)){e.preventDefault();if(!e.repeat)press(e.code)}}
+onkeydown=e=>{if(run&&['ArrowLeft','ArrowRight','Space','KeyX','KeyZ','KeyP'].includes(e.code)){e.preventDefault();if(!e.repeat)press(e.code)}}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{if(run)stop('Pausa',true)}
 document.querySelectorAll('[data-k]').forEach(b=>{
@@ -246,7 +291,20 @@ document.querySelectorAll('[data-k]').forEach(b=>{
  b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>{b.classList.remove("down");keys[b.dataset.k]=false}
  b.oncontextmenu=e=>e.preventDefault()
 })
+function fire(){
+ if(delay)return
+ delay=active?10:19
+ shots.push({a:x+face*7,b:y-10,u:face*5,l:72,big:!!active})
+}
 function tick(){
+ if(delay)delay--
+ if(keys.KeyZ)fire()
+ shots=shots.filter(p=>{
+  p.a+=p.u
+  let f=foes.find(f=>!f.dead&&Math.abs(f.x-p.a)<14&&Math.abs(p.b-175)<15)
+  if(f){f.dead=true;burst(f.x,172,people[id][2],18);if(!p.big)return false}
+  return --p.l>0
+ })
  t++;if(land)land--
  fx=fx.filter(p=>{p.a+=p.u;p.b+=p.v;p.v+=.16;return --p.l>0})
  if(keys.ArrowRight||keys.ArrowLeft){
@@ -277,17 +335,40 @@ function tick(){
  else if(!hurt&&(!active||id===4)){hurt=100;hp--}
  }}
  coins=coins.filter(([a,b])=>{if(Math.abs(x-a)<12&&Math.abs(y-9-b)<15){burst(a,b,gold);count++;return false}return true})
- cam=Math.max(0,Math.min(1630-W,Math.round(x-W*.32)))
+ cam=Math.max(0,Math.min(1100-W,Math.round(x-W*.32)))
  if(hp<=0)stop('¡Se venció el plazo!')
- else if(x>=1560)stop('¡Cierre exitoso!')
+ else if(x>=1030&&ground&&y===184){
+  run=false;keys={};active=hurt=0;draw()
+  if(level===1){
+   bank=count
+   talk('¡Listo! Reuní '+count+' de 15 soles. Ahora toca cruzar El Olivar y entregar los libros en DHASA.','Ir a San Isidro',()=>start(2))
+  }else{
+   win=1;$('play').classList.add('scene')
+  }
+ }
 }
 function draw(){
+ let origin=d
+ if(level===2)d=0
  sky(cam,165)
  if(d!==2)for(let j=0;j<W/35+4;j++){let a=j*35-Math.floor(cam*.23)%105,b=55+j%3*12;box(a,b,31,50,"#75b3ce");box(a+5,b-4,16,5,"#75b3ce");for(let k=0;k<4;k++)for(let z=0;z<3;z++)box(a+4+k*6,b+5+z*10,4,6,"#a6d8df")}
  box(0,165,W,79,'#444266')
  box(0,165,W,5,'#b7a6ab')
  for(let a=-cam%42;a<W;a+=42)box(a,175,21,2,'#908298')
- for(let j=0;j<W/100+3;j++){
+ if(level===2){
+  box(0,123,W,44,'#74b96d');box(0,162,W,22,'#e5bb83')
+  for(let a=-Math.floor(cam*.65)%130;a<W+70;a+=130){
+   box(a,83,9,80,'#684944')
+   for(let j=-1;j<=1;j++){
+    let u=a+j*21,b=79+Math.abs(j)*14
+    box(u-20,b-10,46,41,'#235953');box(u-25,b,56,18,'#347663')
+    box(u-17,b-16,38,29,'#599956');box(u-11,b-19,24,8,'#a1cb62')
+    for(let i=0;i<5;i++)box(u-12+i*7,b+i%2*9,3,4,ink)
+   }
+   box(a+32,143,39,10,'#995535');box(a+32,155,39,4,'#703e38')
+   for(let k of [35,65])box(a+k,159,3,6,ink)
+  }
+ }else for(let j=0;j<W/100+3;j++){
  let a=j*100-Math.floor(cam*.48)%200
  if(d===2){
  box(a,106,100,10,'#6e5267');box(a+20,116,12,49,'#89687a')
@@ -308,10 +389,15 @@ function draw(){
  box(a,84,4,84,'#32415c');box(a-5,164,14,5,ink)
  box(a-2,83,24,4,ink);box(a+11,87,11,5,'#fff1a8')
  }
- let final=x>=1320
+ d=origin;let final=level===2
  
  $('place').textContent=people[id][0]+' · '+(final?'San Isidro':areas[d])
  c.save();c.translate(-cam,0)
+ if(!final){
+  box(1026,94,5,90,ink);box(985,96,99,23,white);box(987,98,95,19,'#186055')
+  label('SAN ISIDRO →',1034,111,10)
+ }else{
+ c.save();c.translate(-530,0)
  box(1350,92,280,92,'#9ec88a')
  box(1350,150,280,34,'#74b46b')
  box(1350,174,280,10,'#e1bc86')
@@ -327,6 +413,7 @@ function draw(){
  label('EL OLIVAR',1408,132,10)
  box(1510,95,98,89,ink);box(1514,99,90,85,'#7164b4');box(1543,138,35,46,ink)
  brand(1514,100,90);label('META',1560,152)
+ c.restore()}
  for(let [a,b,w] of tiles){
  let h=b===184?62:12
  box(a,b,w,h,ink);box(a+2,b+2,w-4,h-4,'#934561')
@@ -346,7 +433,17 @@ function draw(){
  label(f.kind?'%':'IGV',a+8,175,7,ink)
  for(let j of [2,10]){box(a+j,176,4,2,ink);box(a+j,181,4,3,ink)}
  c.restore()}
+ for(let p of shots){
+  let r=p.big?8:5
+  for(let i=4;i>=0;i--){c.globalAlpha=1-i*.19;box(p.a-r-i*p.u*.7,p.b-r+i,2*r,2*r-i*2,people[id][2])}
+  box(p.a-r+2,p.b-r+2,r*2-4,r*2-4,white)
+ }
  let X=Math.round(x),Y=Math.round(y)
+ if(win){
+  for(let j=0;j<85;j++)box(cam+(j*73+Math.sin(j+win/12)*14+W)%W,(j*37+win*(1+j%3))%244,4,3,people[j%5][2])
+  for(let j=0;j<5;j++)if(j!==id)hero(j,903+j*22,167-Math.round(9*Math.abs(Math.sin(win/9+j))))
+  Y-=Math.round(28*Math.abs(Math.sin(win*Math.PI/40)))
+ }
  for(let p of fx)box(p.a,p.b,p.l>8?3:1,2,p.color)
  if(active){
  let r=17+Math.sin(t/5)*2
@@ -356,31 +453,64 @@ function draw(){
  let running=keys.ArrowLeft||keys.ArrowRight
  let phase=Math.sin(t*.37),bounce=ground&&running?Math.round(Math.abs(phase)*2):0
  c.save();c.translate(X,Y-bounce);c.scale(face*(land?1.65:1.42),land?1.16:ground?1.42:1.5)
- if(active&&id===4){
+ if(active&&id===4&&zoom<34){
   for(let side of [-1,1])for(let j=0;j<5;j++){
    let a=side*(6+j*2)-1,b=-9+Math.round(j*Math.sin(t*.38)*1.7)
    box(a,b,3,8-j,'#82c8ff');box(a,b,3,6-j,white)
   }
  }
- if(!hurt||hurt%10<6)hero(id,-7,-17,active&&id===2,!ground?2:running?Math.round(phase*2):0)
+ if(!hurt||hurt%10<6)hero(id,-7,-17,active&&id===2&&zoom<34,!ground?2:running?Math.round(phase*2):0)
  c.restore();c.restore()
  box(7,6,107,23,'#1b2044ee');label('♥'.repeat(Math.max(0,hp)),33,22,16,'#ff6984');label('S/ '+count,83,22,12,gold)
- box(7,31,122,16,ink);label(final?'San Isidro':areas[d]+' · '+people[id][0],68,42,9)
+ box(7,31,122,16,ink);label((final?'2 · San Isidro':'1 · '+areas[d]),68,42,9)
  let mid=Math.round(W/2)
  if(W>350){
  box(mid-65,7,130,25,'#1b2044ee');label(final?'Parque El Olivar':sites[d],mid,19,10)
- box(mid-59,23,118,4,'#515071');box(mid-59,23,Math.floor(x/1560*118),4,'#50df96')
+ box(mid-59,23,118,4,'#515071');box(mid-59,23,Math.floor(x/1030*118),4,'#50df96')
  }
  let status=people[id][3]+(active?' '+Math.ceil(active/60)+'s':cool?' · '+Math.ceil(cool/60)+'s':' [X]')
- if(W>480){box(W-208,7,109,21,ink);label(status,W-154,21,10,active||!cool?gold:white)}
+ if(W>555){box(W-208,7,109,21,ink);label(status,W-154,21,10,active||!cool?gold:white)}
  document.querySelector('[data-k="Space"]').textContent=active&&id===4?'Subir':'Saltar'
  $('power').textContent=active?''+Math.ceil(active/60)+'s':cool?Math.ceil(cool/60)+'s':'Poder'
 }
 let last=0,acc=0
 function loop(now){
  acc+=Math.min(100,now-last);last=now
- while(acc>=1000/60){if(run)tick();acc-=1000/60}
- if(run)draw()
+ while(acc>=1000/60){if(run){if(zoom)zoom--;else tick()}
+ else if(win&&win<161&&!portrait.matches){
+  win++;draw()
+  box(W/2-96,49,192,25,ink);label('★ ¡CIERRE EXITOSO! ★',W/2,66,14,gold)
+  if(win===161)talk('¡Llegué a DHASA! El balance cuadra y el equipo ya puede descansar. Reuní '+count+' de 35 soles en los dos niveles.','Volver al equipo',()=>{win=0;menu()})
+ }
+ acc-=1000/60}
+ if(run){
+  draw()
+  if(zoom){
+   const f=1-zoom/45,r=Math.min(1,f*4,(1-f)*4),scale=1+2.4*r*r*(3-2*r)
+   const u=x-cam,b=y-12
+   c.save()
+   c.globalAlpha=r;box(0,0,W,244,ink)
+   let cx=u+(W/2-u)*r,cy=b+(112-b)*r
+   c.translate(cx,cy)
+   for(let j=0;j<28;j++){
+    c.rotate(Math.PI/14)
+    c.globalAlpha=r*(j%2?.23:.1)
+    c.fillStyle=people[id][2];c.beginPath();c.moveTo(0,0);c.lineTo(W,-W*.06);c.lineTo(W,W*.06);c.fill()
+   }
+   c.restore()
+   c.save();c.translate(cx,cy);c.scale(face*scale*1.45,scale*1.45)
+   if(id===4&&zoom<34)for(let side of [-1,1])for(let j=0;j<5;j++)box(side*(6+j*2)-1,-2-j+Math.round(j*Math.sin(zoom*.4)),3,8-j,white)
+   hero(id,-7,-9,id===2&&zoom<34,1)
+   c.restore()
+   if(r>.75){
+    for(let j=0;j<24;j++){
+     let a=j*Math.PI/12,l=68+(j*13+f*90)%45
+     box(W/2+Math.cos(a)*l,110+Math.sin(a)*l,4,4,j%2?gold:white)
+    }
+    box(W/2-76,35,152,22,ink);label('★ '+people[id][3].toUpperCase()+' ★',W/2,50,13,gold)
+   }
+  }
+ }
  requestAnimationFrame(loop)
 }
 requestAnimationFrame(loop)
