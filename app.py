@@ -112,6 +112,13 @@ body{background:linear-gradient(#c6edff,#f3fbff 70%,#d9f6ed);color:#193552}
 #hearts svg{width:1.12em;filter:drop-shadow(0 1px #a5254d)}
 #play .bar button{border-radius:50%;box-shadow:0 3px #20416644}
 @media(max-width:640px),(max-aspect-ratio:3/2){#hud{font-size:1.68vw;gap:.5em;padding:.4em .7em}#play .bar{left:2%;justify-content:space-between;pointer-events:none}#play .bar button{pointer-events:auto}}
+
+#home{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden}
+#logo{height:100%;width:100%}
+#enter{border-radius:99px;background:linear-gradient(#ffe77a,#ffb632);border:clamp(2px,.7dvh,5px) solid #fff6c0;box-shadow:0 1.2dvh #cc602a,0 2dvh 3dvh #10183277;padding:0 10dvh;height:16dvh;font-size:clamp(15px,6dvh,38px);animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{filter:brightness(1.1) drop-shadow(0 0 7px #ffce5480)}}
+#enter:active{animation:none;bottom:4%}
+@media(prefers-reduced-motion:reduce){#enter{animation:none}}
 </style>
 <aside id="turn"><b>↻</b><h2>Gira tu celular</h2>Para jugar DHASA, coloca la pantalla en horizontal.</aside><main>
 <section id="home">
@@ -176,7 +183,7 @@ function sky(cam,h){
  box(x,h-a,30,a,['#547ea9','#488cac','#934f70'][d])
  for(let z=4;z<28;z+=8)box(x+z,h-a+4,4,5,'#fdd584')}
 }
-sky(0,146)
+
 function brand(x,y,w){
  c.save();c.translate(x,y);c.scale(w/200,w/200)
  box(0,0,200,60,'white')
@@ -192,11 +199,35 @@ function brand(x,y,w){
  c.restore()
 }
 
-// Portada de la oficina en El Olivar
-box(0,146,400,79,'#57ab76')
-box(0,163,400,62,'#31375b')
-box(0,163,400,5,'#ffe0a6')
-for(let i=0;i<400;i+=32)box(i,196,18,3,'#9293ae')
+// Portada panorámica
+const calm=matchMedia('(prefers-reduced-motion: reduce)')
+function cover(now){
+ const canvas=$('logo'),w=Math.round(225*innerWidth/innerHeight),offset=Math.round(w/2)-200
+ if(canvas.width!==w)canvas.width=w
+ const prev=c,oldD=d,oldT=t
+ c=canvas.getContext('2d');d=1;t=calm.matches?0:now/16.67
+ sky(0,146)
+ for(let i=0;i<w/43;i++){
+  let a=i*43,b=66+Math.round(22*Math.sin(i*7))
+  box(a,b,38,146-b,'#78b8cc');box(a+4,b-4,28,4,'#78b8cc')
+  for(let j=0;j<4;j++)for(let k=b+6;k<131;k+=11)box(a+5+j*8,k,5,7,'#ade0e3')
+ }
+ box(0,146,w,79,'#57ab76');box(0,163,w,62,'#31375b');box(0,163,w,5,'#ffe0a6')
+ for(let i=0;i<w;i+=32)box(i,196,18,3,'#9293ae')
+ c.save();c.translate(offset,0)
+ for(let side of [-1,1])for(let j=225;j<w/2+55;j+=85){
+  let a=200+side*j
+  box(a-4,105,8,58,'#723f3c')
+  for(let k=-1;k<=1;k++){
+   let u=a+k*17+Math.round(Math.sin(t/40+j)*2),v=90+Math.abs(k)*14
+   box(u-19,v-10,38,39,'#17594d');box(u-23,v,46,20,'#21715b')
+   box(u-16,v-18,32,27,'#58a551');box(u-9,v-21,18,7,'#a2cc53')
+  }
+  box(a-16,151,32,12,'#20694e');box(a-12,147,24,7,'#67b24e')
+  for(let k=0;k<5;k++)box(a-12+k*5,151+k%2*4,3,3,k%2?gold:white)
+ }
+ const scale=Math.min(1,w/353)
+ c.translate(200,163);c.scale(scale,scale);c.translate(-200,-163)
 box(72,17,256,146,ink)
 box(76,21,248,142,'#4d5180')
 for(let i=0;i<10;i++){
@@ -204,7 +235,15 @@ for(let i=0;i<10;i++){
  box(u,94,21,65,ink);box(u+2,96,17,59,'#57abc5')
  box(u+2,96,4,59,'#9edbe2');box(u+2,118,17,4,ink)
 }
-box(66,10,268,85,ink);box(70,14,260,77,'white');brand(75,15,250)
+function panel(a,b,width,h,r,color){
+ c.beginPath();c.roundRect(a,b,width,h,r);c.fillStyle=color;c.fill()
+}
+panel(65,10,270,86,16,'#214464');panel(68,12,264,80,14,'white')
+brand(80,16,240)
+for(let i=0;i<3;i++){
+ let l=3+Math.round(2*Math.sin(t/16+i*2)),a=[76,322,306][i],b=[25,76,14][i]
+ box(a-l,b,2*l+1,1,gold);box(a,b-l,1,2*l+1,gold)
+}
 box(158,112,84,51,ink);box(151,106,98,10,'#ffbe46')
 for(let a of [165,202]){
  box(a,120,33,42,'#326395');box(a+3,123,27,30,'#75c3d3')
@@ -220,7 +259,21 @@ for(let a of [27,373,66,334]){
  }}
 box(15,124,81,25,white);box(17,126,77,21,'#17534d')
 label('SAN ISIDRO',55,135,9);label('EL OLIVAR',55,144,8,gold)
-for(let i=0;i<5;i++)hero(i,129+i*32,151)
+for(let i=0;i<5;i++){
+ const phase=(t-i*17+360)%240,hop=phase<36?Math.sin(phase*Math.PI/36):0
+ let a=124+i*38
+ panel(a-10,164,20,3,2,'#94654d88')
+ c.save();c.translate(a,165-Math.round(hop*13));c.scale(1.45,1.45)
+ hero(i,-7,-17,false,Math.round(hop*2));c.restore()
+}
+c.restore()
+for(let i=0;i<12;i++){
+ let a=(i*113+t*.35)%(w+30)-15,b=70+(i*31+t*.32)%90
+ if(Math.abs(a-w/2)>138){box(a,b,5,2,'#c5de55');box(a+3,b-1,3,2,'#f8dc53')}
+}
+c=prev;d=oldD;t=oldT
+}
+cover(0)
 $('enter').onclick=()=>{$('home').hidden=true;$('menu').hidden=false}
 $('homeBtn').onclick=()=>{$('menu').hidden=true;$('home').hidden=false}
 const portrait=matchMedia('(orientation: portrait)')
@@ -501,6 +554,7 @@ function draw(){
 }
 let last=0,acc=0
 function loop(now){
+ if(!portrait.matches&&!$('home').hidden)cover(now)
  acc+=Math.min(100,now-last);last=now
  while(acc>=1000/60){if(run){if(zoom)zoom--;else tick()}
  else if(win&&win<161&&!portrait.matches){
