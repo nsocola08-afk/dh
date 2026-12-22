@@ -101,7 +101,7 @@ people=[
 ['Nicolás',1,'#549afa','Congelar','Detiene a los enemigos y permite atravesarlos.'],
 ['Sonia',1,'#eb629d','Koala','Se transforma, salta alto y aplasta multas al tocarlas.'],
 ['Ellen',0,'#ac79ff','Escudo','Una burbuja la protege de las multas.'],
-['Rodrigo',2,'#ff793e','Súper salto','Salta el doble de alto.']],
+['Rodrigo',2,'#ff793e','Vuelo','Mantén Subir para ascender y suelta para planear.']],
 areas=['Surquillo','Santa Anita','SJL'],sites=['Mercado N° 1','Mercado Mayorista','Estación Los Jardines']
 let c=$('logo').getContext('2d'),id=2,d=1,t=0
 function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -110,7 +110,7 @@ function sprite(rows,pal,x,y){
  rows.forEach((r,j)=>[...r].forEach((v,i)=>{if(pal[v])box(x+i,y+j,1,1,pal[v])}))
 }
 function hero(i,x,y,k=false,step=0){
- let hair=['#382536','#402634','#52243c','#853b34','#231c32'][i],skin=['#efa66f','#ffbc86','#ffc299','#efac79','#ffe0c4'][i]
+ let hair=['#382536','#402634','#52243c','#853b34','#231c32'][i],skin=['#efa66f','#ffbc86','#ffc299','#ffbc86','#ffbc86'][i]
  const pal={h:hair,s:skin,b:ink,w:white,a:people[i][2],g:'#a5b3cd',p:'#fc9996',l:'#99edff'}
  if(i===2||i===3)box(x+1,y+3,12,11,hair)
  if(i===2)box(x+4,y-1,5,3,hair)
@@ -234,8 +234,8 @@ $('pause').onclick=()=>stop('Pausa',true);$('result').oncancel=e=>e.preventDefau
 function press(k){
  if(!run)return
  keys[k]=true
- if(k==='Space'&&ground){v=active&&id===4?-9:active&&id===2?-8:-6.6;ground=false}
- if(k==='KeyX'&&!cool){burst(x,y-9,people[id][2],24);active=240;cool=540}
+ if(k==='Space'&&ground){v=active&&id===2?-8:-6.6;ground=false}
+ if(k==='KeyX'&&!cool){burst(x,y-9,people[id][2],24);active=240;cool=540;if(id===4){v=-4;ground=false}}
  if(k==='KeyP')stop('Pausa',true)
 }
 onkeydown=e=>{if(run&&['ArrowLeft','ArrowRight','Space','KeyX','KeyP'].includes(e.code)){e.preventDefault();if(!e.repeat)press(e.code)}}
@@ -256,7 +256,13 @@ function tick(){
  if(active&&t%3===0)burst(x,y-10,people[id][2],2)
  if(active)active--;if(cool)cool--;if(hurt)hurt--
  x=Math.max(9,x+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*(active&&id===0?3:2))
- let old=y;v+=.34;y+=v;ground=false
+ let old=y
+ if(active&&id===4){
+  v=keys.Space?-2.4:Math.min(.85,v+.13)
+  y=Math.max(78,y+v)
+  if(y===78)v=0
+ }else{v+=.34;y+=v}
+ ground=false
  for(let [a,b,w] of tiles)if(x>a-5&&x<a+w+5&&old<=b&&y>=b){
  if(v>3){land=5;burst(x,b-1,white,6)}
  y=b;v=0;ground=true;if(b===184&&x>a+12&&x<a+w-12)checkpoint=a+25
@@ -350,6 +356,12 @@ function draw(){
  let running=keys.ArrowLeft||keys.ArrowRight
  let phase=Math.sin(t*.37),bounce=ground&&running?Math.round(Math.abs(phase)*2):0
  c.save();c.translate(X,Y-bounce);c.scale(face*(land?1.65:1.42),land?1.16:ground?1.42:1.5)
+ if(active&&id===4){
+  for(let side of [-1,1])for(let j=0;j<5;j++){
+   let a=side*(6+j*2)-1,b=-9+Math.round(j*Math.sin(t*.38)*1.7)
+   box(a,b,3,8-j,'#82c8ff');box(a,b,3,6-j,white)
+  }
+ }
  if(!hurt||hurt%10<6)hero(id,-7,-17,active&&id===2,!ground?2:running?Math.round(phase*2):0)
  c.restore();c.restore()
  box(7,6,107,23,'#1b2044ee');label('♥'.repeat(Math.max(0,hp)),33,22,16,'#ff6984');label('S/ '+count,83,22,12,gold)
@@ -361,6 +373,7 @@ function draw(){
  }
  let status=people[id][3]+(active?' '+Math.ceil(active/60)+'s':cool?' · '+Math.ceil(cool/60)+'s':' [X]')
  if(W>480){box(W-208,7,109,21,ink);label(status,W-154,21,10,active||!cool?gold:white)}
+ document.querySelector('[data-k="Space"]').textContent=active&&id===4?'Subir':'Saltar'
  $('power').textContent=active?''+Math.ceil(active/60)+'s':cool?Math.ceil(cool/60)+'s':'Poder'
 }
 let last=0,acc=0
